@@ -5,8 +5,8 @@
 #include <stdexcept>
 #include <vector>
 
-// Uneven on purpose: a uniform mesh can hide mistakes.
-const std::vector<double> nodes = {0.0, 0.1, 0.4, 1.0};
+// Uneven, and not starting at zero, on purpose: simpler meshes can hide mistakes.
+const std::vector<double> nodes = {2.0, 2.1, 2.4, 3.0};
 
 TEST(LineMesh, NonPeriodicCounts)
 {

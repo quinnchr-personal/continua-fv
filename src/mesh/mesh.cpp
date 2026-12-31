@@ -49,7 +49,7 @@ continua::Mesh continua::make_line_mesh(const std::vector<double>& nodes, bool p
         m.face_area[m.n_interior_faces-1] = 1.0;
         m.face_normal[m.n_interior_faces-1][0] = 1.0;
         m.face_centroid[m.n_interior_faces-1][0] = nodes.back();
-        m.face_delta[m.n_interior_faces-1][0] = m.cell_centroid[0][0]+nodes.back()-m.cell_centroid[m.n_cells-1][0];
+        m.face_delta[m.n_interior_faces-1][0] = (m.cell_centroid[0][0]-nodes[0])+nodes.back()-m.cell_centroid[m.n_cells-1][0];
     }
     else{
         m.face_owner[left] = 0;
