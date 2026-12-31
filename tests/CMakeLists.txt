@@ -1,0 +1,19 @@
+find_package(GTest REQUIRED)
+include(GoogleTest)
+
+# One test binary. To add tests, create test_<topic>.cpp and list it here.
+add_executable(unit_tests
+  main.cpp
+  test_mesh.cpp
+  test_petsc_info.cpp
+)
+target_link_libraries(unit_tests PRIVATE continua::continua GTest::gtest continua_warnings)
+
+# Registers each TEST() with CTest by name. PRE_TEST asks the binary for its
+# list of tests when ctest runs, not while building.
+gtest_discover_tests(unit_tests DISCOVERY_MODE PRE_TEST)
+
+# Smoke test: the driver starts under MPI on two ranks and exits cleanly.
+add_test(NAME hello_petsc_np2
+  COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 2 ${MPIEXEC_PREFLAGS}
+          $<TARGET_FILE:hello_petsc> ${MPIEXEC_POSTFLAGS} -n 16)

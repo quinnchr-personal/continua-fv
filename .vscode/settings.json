@@ -1,0 +1,6 @@
+{
+  // Tell the C/C++ extension to read each file's include paths and flags from
+  // the build, so the editor sees the same code the compiler does. The file is
+  // rewritten every time CMake runs.
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json"
+}
