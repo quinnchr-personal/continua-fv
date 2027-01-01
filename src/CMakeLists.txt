@@ -3,6 +3,7 @@
 # To add code, create the file under src/<layer>/ and list it here. Sources are
 # listed by hand, not globbed, so that adding a file re-runs CMake.
 add_library(continua
+  fv/residual.cpp
   mesh/mesh.cpp
   solver/petsc_info.cpp
 )
