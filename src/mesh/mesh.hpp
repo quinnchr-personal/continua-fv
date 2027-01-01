@@ -1,8 +1,7 @@
 #pragma once
-#include <vector>
-#include <string>
 #include <array>
-
+#include <string>
+#include <vector>
 
 namespace continua {
 
@@ -14,9 +13,9 @@ namespace continua {
 /// `end - 1`. `begin` is included and `end` is not, so the group holds
 /// `end - begin` faces.
 struct BoundaryRegion {
-  std::string name;  ///< label used to find the region, such as "left"
-  int begin = 0;     ///< index of the region's first face
-  int end = 0;       ///< one past the index of the region's last face
+    std::string name; ///< label used to find the region, such as "left"
+    int begin = 0;    ///< index of the region's first face
+    int end = 0;      ///< one past the index of the region's last face
 };
 
 /// A finite volume mesh, stored as what a face-based solver needs: for every
@@ -45,10 +44,10 @@ struct BoundaryRegion {
 /// `dim` is. Components past `dim` are zero, so in 1D only the first one, x,
 /// is used.
 struct Mesh {
-    int dim = 0;               ///< number of space dimensions: 1, 2 or 3
-    int n_cells = 0;           ///< number of cells
-    int n_faces = 0;           ///< number of faces, interior and boundary together
-    int n_interior_faces = 0;  ///< number of interior faces, which are numbered first
+    int dim = 0;              ///< number of space dimensions: 1, 2 or 3
+    int n_cells = 0;          ///< number of cells
+    int n_faces = 0;          ///< number of faces, interior and boundary together
+    int n_interior_faces = 0; ///< number of interior faces, which are numbered first
 
     /// Size of each cell: its length in 1D, area in 2D, volume in 3D. Always
     /// positive.

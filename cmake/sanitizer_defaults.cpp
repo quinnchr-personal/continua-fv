@@ -8,8 +8,7 @@
 // program with -malloc_dump: PETSc then lists the unfreed memory and the line
 // that allocated it.
 
-extern "C" __attribute__((used, visibility("default"), no_sanitize_address))
-const char* __asan_default_options()
-{
-  return "detect_leaks=0";
+extern "C" __attribute__((used, visibility("default"), no_sanitize_address)) const char*
+__asan_default_options() {
+    return "detect_leaks=0";
 }

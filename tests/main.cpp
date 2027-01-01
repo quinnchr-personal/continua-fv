@@ -4,21 +4,23 @@
 #include <gtest/gtest.h>
 #include <petscsys.h>
 
-int main(int argc, char** argv)
-{
-  // GoogleTest goes first: it removes its own --gtest_* flags from argv, and
-  // PETSc reads whatever is left into its options database.
-  ::testing::InitGoogleTest(&argc, argv);
+int main(int argc, char** argv) {
+    // GoogleTest goes first: it removes its own --gtest_* flags from argv, and
+    // PETSc reads whatever is left into its options database.
+    ::testing::InitGoogleTest(&argc, argv);
 
-  // CTest first runs this binary with --gtest_list_tests to learn the test
-  // names. Nothing executes then, so skip the MPI start-up, which can outlast
-  // CTest's five-second limit for that step.
-  if (GTEST_FLAG_GET(list_tests)) return RUN_ALL_TESTS();
+    // CTest first runs this binary with --gtest_list_tests to learn the test
+    // names. Nothing executes then, so skip the MPI start-up, which can outlast
+    // CTest's five-second limit for that step.
+    if (GTEST_FLAG_GET(list_tests))
+        return RUN_ALL_TESTS();
 
-  if (PetscInitialize(&argc, &argv, nullptr, nullptr) != PETSC_SUCCESS) return 1;
+    if (PetscInitialize(&argc, &argv, nullptr, nullptr) != PETSC_SUCCESS)
+        return 1;
 
-  const int result = RUN_ALL_TESTS();
+    const int result = RUN_ALL_TESTS();
 
-  if (PetscFinalize() != PETSC_SUCCESS) return 1;
-  return result;
+    if (PetscFinalize() != PETSC_SUCCESS)
+        return 1;
+    return result;
 }

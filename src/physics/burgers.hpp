@@ -5,19 +5,18 @@
 namespace continua {
 
 /// Burgers flux, u^2 / 2.
-inline double burgers_flux(double u){
-    return 0.5*u*u;
+inline double burgers_flux(double u) {
+    return 0.5 * u * u;
 }
 
 /// Speed at which waves travel in Burgers' equation, |u|.
-inline double burgers_wave_speed(double u){
+inline double burgers_wave_speed(double u) {
     return std::abs(u);
 }
 
 /// Rusanov flux out of the owner cell. uL is the owner's value, uR the
 /// neighbor's, and n the x component of the face normal, +1 or -1.
-inline double rusanov_flux(double uL, double uR, double n)
-{
+inline double rusanov_flux(double uL, double uR, double n) {
 
     const double s = std::max(burgers_wave_speed(uL), burgers_wave_speed(uR));
     const double average = 0.5 * (burgers_flux(uL) + burgers_flux(uR)) * n;
@@ -25,4 +24,4 @@ inline double rusanov_flux(double uL, double uR, double n)
     return average - dissipation;
 }
 
-}
+} // namespace continua
