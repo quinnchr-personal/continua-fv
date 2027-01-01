@@ -44,9 +44,9 @@ def exact_solution(x, t):
     return 0.5 * (low + high)
 
 
-def run_driver(n, t):
+def run_driver(driver, n, t):
     """Run the driver with n cells to time t. Returns centroids and values."""
-    command = [str(DRIVER), "-n", str(n), "-ts_max_time", str(t)]
+    command = [str(driver), "-n", str(n), "-ts_max_time", str(t)]
     result = subprocess.run(command, capture_output=True, text=True, check=True)
     x, u = np.loadtxt(result.stdout.splitlines()).T
     return x, u
@@ -57,19 +57,21 @@ def main():
     parser.add_argument("--time", type=float, default=0.15, help="final time (default 0.15)")
     parser.add_argument("--cells", type=int, nargs="+", default=[50, 100, 200, 400, 800])
     parser.add_argument("--plot", action="store_true", help="show the solutions and the errors")
+    parser.add_argument("--driver", type=Path, default=DRIVER, help="burgers1d program to run")
+    parser.add_argument("--min-order", type=float, help="fail if the final order is below this")
     args = parser.parse_args()
 
     if not 0.0 <= args.time < SHOCK_TIME:
         parser.error(f"--time must be from 0 to {SHOCK_TIME:.3f}, before the shock forms")
-    if not DRIVER.exists():
-        parser.error(f"{DRIVER} not found: build the project first")
+    if not args.driver.exists():
+        parser.error(f"{args.driver} not found: build the project first")
 
     solutions = []
     errors = []
     print(f"t = {args.time}")
     print(f"{'cells':>6}  {'L1 error':>10}  {'max error':>10}  {'L1 order':>8}")
     for i, n in enumerate(args.cells):
-        x, u = run_driver(n, args.time)
+        x, u = run_driver(args.driver, n, args.time)
         difference = np.abs(u - exact_solution(x, args.time))
         l1 = difference.mean()  # all cells have the same width and the domain length is 1
         order = ""
@@ -78,6 +80,11 @@ def main():
         print(f"{n:>6}  {l1:>10.3e}  {difference.max():>10.3e}  {order:>8}")
         solutions.append((n, x, u))
         errors.append(l1)
+
+    if args.min_order is not None:
+        order = math.log(errors[-2] / errors[-1]) / math.log(args.cells[-1] / args.cells[-2])
+        if not order >= args.min_order:
+            raise SystemExit(f"FAILED: order {order:.2f} is below {args.min_order}")
 
     if args.plot:
         import matplotlib.pyplot as plt

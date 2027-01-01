@@ -19,3 +19,9 @@ gtest_discover_tests(unit_tests DISCOVERY_MODE PRE_TEST)
 add_test(NAME hello_petsc_np2
   COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 2 ${MPIEXEC_PREFLAGS}
           $<TARGET_FILE:hello_petsc> ${MPIEXEC_POSTFLAGS} -n 16)
+
+# The driver converges to the exact solution at first order.
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME burgers1d_convergence
+  COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/scripts/convergence.py
+          --driver $<TARGET_FILE:burgers1d> --cells 50 100 200 --min-order 0.9)
