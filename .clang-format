@@ -6,3 +6,4 @@ ColumnLimit: 100
 PointerAlignment: Left                   # const Mesh& mesh
 DerivePointerAlignment: false
 AllowShortFunctionsOnASingleLine: Empty  # keep function bodies on their own lines
+InsertNewlineAtEOF: true
