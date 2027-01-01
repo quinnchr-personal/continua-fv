@@ -27,7 +27,6 @@ inline double rusanov_flux(double uL, double uR, double n) {
 /// Diffusive flux out of the owner cell, -nu du/dn. distance is the distance
 /// between the two cell centroids, always positive.
 inline double diffusive_flux(double uL, double uR, double distance, double nu) {
-    // yours: one line
     return -nu * (uR - uL) / distance;
 }
 

@@ -8,9 +8,16 @@
 #include <span>
 #include <vector>
 
+struct Problem {
+    const continua::Mesh& mesh;
+    double nu;
+};
+
 // PETSc calls this to get F = du/dt at the state U.
 static PetscErrorCode rhs_function(TS, PetscReal, Vec U, Vec F, void* ctx) {
-    const auto& mesh = *static_cast<const continua::Mesh*>(ctx);
+    const auto& prob = *static_cast<const Problem*>(ctx);
+    const auto& mesh = prob.mesh;
+    const auto nu = prob.nu;
     const auto n = static_cast<std::size_t>(mesh.n_cells);
     const PetscScalar* u = nullptr;
     PetscScalar* r = nullptr;
@@ -18,7 +25,7 @@ static PetscErrorCode rhs_function(TS, PetscReal, Vec U, Vec F, void* ctx) {
     PetscFunctionBeginUser;
     PetscCall(VecGetArrayRead(U, &u));
     PetscCall(VecGetArrayWrite(F, &r));
-    continua::compute_residual(mesh, 0.0, std::span(u, n), std::span(r, n));
+    continua::compute_residual(mesh, nu, std::span(u, n), std::span(r, n));
     PetscCall(VecRestoreArrayWrite(F, &r));
     PetscCall(VecRestoreArrayRead(U, &u));
     PetscFunctionReturn(PETSC_SUCCESS);
@@ -33,12 +40,18 @@ int main(int argc, char** argv) {
 
     PetscInt n = 100;
     PetscCall(PetscOptionsGetInt(nullptr, nullptr, "-n", &n, nullptr));
+    PetscCheck(n >= 2, PETSC_COMM_SELF, PETSC_ERR_ARG_OUTOFRANGE, "-n must be at least 2");
+    PetscReal nu = 0.0;
+    PetscCall(PetscOptionsGetReal(nullptr, nullptr, "-nu", &nu, nullptr));
+    PetscCheck(nu >= 0, PETSC_COMM_SELF, PETSC_ERR_ARG_OUTOFRANGE, "-nu must not be negative");
 
     // create a periodic mesh with n + 1 evenly spaced nodes from 0 to 1
     std::vector<double> nodes(n + 1);
     for (int i = 0; i <= n; i++)
         nodes[i] = double(i) / n;
-    continua::Mesh mesh = continua::make_line_mesh(nodes, true);
+    const double dx = 1.0 / n;
+    const continua::Mesh mesh = continua::make_line_mesh(nodes, true);
+    Problem prob{mesh, nu};
 
     Vec u = nullptr;
     PetscCall(VecCreateSeq(PETSC_COMM_SELF, mesh.n_cells, &u));
@@ -52,10 +65,11 @@ int main(int argc, char** argv) {
     TS ts = nullptr;
     PetscCall(TSCreate(PETSC_COMM_SELF, &ts));
     PetscCall(TSSetType(ts, TSSSP));
-    PetscCall(TSSetRHSFunction(ts, nullptr, rhs_function, &mesh));
+    PetscCall(TSSetRHSFunction(ts, nullptr, rhs_function, &prob));
     const double cfl = 0.4;
     const double max_speed = 1.5; // largest |u| in the initial condition
-    PetscCall(TSSetTimeStep(ts, cfl / max_speed / n));
+    const double dt = cfl / (max_speed / dx + 2.0 * nu / (dx * dx));
+    PetscCall(TSSetTimeStep(ts, dt));
     PetscCall(TSSetMaxTime(ts, 0.25));
     PetscCall(TSSetExactFinalTime(ts, TS_EXACTFINALTIME_MATCHSTEP));
     PetscCall(TSSetFromOptions(ts));

@@ -15,7 +15,7 @@ target_link_libraries(unit_tests PRIVATE continua::continua GTest::gtest continu
 # list of tests when ctest runs, not while building.
 gtest_discover_tests(unit_tests DISCOVERY_MODE PRE_TEST)
 
-# Smoke test: the driver starts under MPI on two ranks and exits cleanly.
+# Smoke test: hello_petsc starts under MPI on two ranks and exits cleanly.
 add_test(NAME hello_petsc_np2
   COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 2 ${MPIEXEC_PREFLAGS}
           $<TARGET_FILE:hello_petsc> ${MPIEXEC_POSTFLAGS} -n 16)
