@@ -18,3 +18,8 @@ TEST(Burgers, RusanovKnownValues) {
     EXPECT_DOUBLE_EQ(continua::rusanov_flux(0.0, -1.0, 1.0), 0.75);
     EXPECT_DOUBLE_EQ(continua::rusanov_flux(1.0, -2.0, 1.0), 4.25);
 }
+
+TEST(Burgers, DiffusiveFlux) {
+    EXPECT_DOUBLE_EQ(continua::diffusive_flux(1.0, 0.0, 0.5, 0.1), 0.2);
+    EXPECT_DOUBLE_EQ(continua::diffusive_flux(0.0, 1.0, 0.5, 0.1), -0.2);
+}

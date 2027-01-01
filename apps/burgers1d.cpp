@@ -18,7 +18,7 @@ static PetscErrorCode rhs_function(TS, PetscReal, Vec U, Vec F, void* ctx) {
     PetscFunctionBeginUser;
     PetscCall(VecGetArrayRead(U, &u));
     PetscCall(VecGetArrayWrite(F, &r));
-    continua::compute_residual(mesh, std::span(u, n), std::span(r, n));
+    continua::compute_residual(mesh, 0.0, std::span(u, n), std::span(r, n));
     PetscCall(VecRestoreArrayWrite(F, &r));
     PetscCall(VecRestoreArrayRead(U, &u));
     PetscFunctionReturn(PETSC_SUCCESS);
