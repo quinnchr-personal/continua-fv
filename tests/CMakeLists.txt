@@ -4,6 +4,7 @@ include(GoogleTest)
 # One test binary. To add tests, create test_<topic>.cpp and list it here.
 add_executable(unit_tests
   main.cpp
+  test_jacobian.cpp
   test_reconstruction.cpp
   test_limiter.cpp
   test_residual.cpp
