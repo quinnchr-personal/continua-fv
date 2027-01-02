@@ -16,6 +16,21 @@ TEST(Residual, KnownValues) {
     EXPECT_DOUBLE_EQ(R[2], 0.25);
 }
 
+// The slopes are 1, 0, -1, 0. Cell 0 has a nonzero slope so that the offset
+// through the periodic face matters.
+TEST(Residual, ReconstructionKnownValues) {
+    const continua::Mesh m = continua::make_line_mesh({0.0, 1.0, 2.0, 3.0, 4.0}, true);
+    const std::vector<double> u = {1.0, 2.0, 1.0, 0.0};
+    std::vector<double> R(4, 99.0); // nonzero, to catch a missing reset
+    const double nu = 0.0;
+    continua::compute_residual(m, nu, u, R);
+
+    EXPECT_DOUBLE_EQ(R[0], -1.125);
+    EXPECT_DOUBLE_EQ(R[1], -1.0);
+    EXPECT_DOUBLE_EQ(R[2], 1.875);
+    EXPECT_DOUBLE_EQ(R[3], 0.25);
+}
+
 TEST(Residual, ConstantStateIsSteady) {
     const continua::Mesh m = continua::make_line_mesh({2.0, 2.1, 2.4, 3.0}, true);
     const std::vector<double> u = {2.0, 2.0, 2.0};
