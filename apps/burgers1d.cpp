@@ -1,3 +1,4 @@
+#include "fv/jacobian.hpp"
 #include "fv/residual.hpp"
 #include "mesh/mesh.hpp"
 
@@ -28,6 +29,24 @@ static PetscErrorCode rhs_function(TS, PetscReal, Vec U, Vec F, void* ctx) {
     continua::compute_residual(mesh, nu, std::span(u, n), std::span(r, n));
     PetscCall(VecRestoreArrayWrite(F, &r));
     PetscCall(VecRestoreArrayRead(U, &u));
+    PetscFunctionReturn(PETSC_SUCCESS);
+}
+
+static PetscErrorCode rhs_jacobian(TS, PetscReal, Vec U, Mat A, Mat P, void* ctx) {
+    const auto& prob = *static_cast<const Problem*>(ctx);
+    const auto& mesh = prob.mesh;
+    const auto nu = prob.nu;
+    const auto n = static_cast<std::size_t>(mesh.n_cells);
+    const PetscScalar* u = nullptr;
+
+    PetscFunctionBeginUser;
+    PetscCall(VecGetArrayRead(U, &u));
+    PetscCall(continua::compute_jacobian(mesh, nu, std::span(u, n), P));
+    PetscCall(VecRestoreArrayRead(U, &u));
+    if (A != P) {
+        PetscCall(MatAssemblyBegin(A, MAT_FINAL_ASSEMBLY));
+        PetscCall(MatAssemblyEnd(A, MAT_FINAL_ASSEMBLY));
+    }
     PetscFunctionReturn(PETSC_SUCCESS);
 }
 
@@ -66,6 +85,10 @@ int main(int argc, char** argv) {
     PetscCall(TSCreate(PETSC_COMM_SELF, &ts));
     PetscCall(TSSetType(ts, TSSSP));
     PetscCall(TSSetRHSFunction(ts, nullptr, rhs_function, &prob));
+
+    Mat J = nullptr;
+    PetscCall(MatCreateSeqAIJ(PETSC_COMM_SELF, mesh.n_cells, mesh.n_cells, 3, nullptr, &J));
+    PetscCall(TSSetRHSJacobian(ts, J, J, rhs_jacobian, &prob));
     const double cfl = 0.4;
     const double max_speed = 1.5; // largest |u| in the initial condition
     const double dt = cfl / (max_speed / dx + 2.0 * nu / (dx * dx));
@@ -85,6 +108,7 @@ int main(int argc, char** argv) {
     PetscCall(VecRestoreArrayRead(u, &result));
 
     PetscCall(TSDestroy(&ts));
+    PetscCall(MatDestroy(&J));
     PetscCall(VecDestroy(&u));
     PetscCall(PetscFinalize());
     return 0;
