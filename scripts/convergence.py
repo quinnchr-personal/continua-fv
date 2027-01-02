@@ -7,10 +7,12 @@ observed order of accuracy, and optionally plots the results:
     python3 scripts/convergence.py
     python3 scripts/convergence.py --plot
     python3 scripts/convergence.py --nu 0.05
+    python3 scripts/convergence.py --nu 0.05 --options "-ts_type cn -pc_type lu" --dt-per-dx 1
 """
 
 import argparse
 import math
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -81,9 +83,13 @@ def exact_solution(x, t, nu):
     return exact_viscous(x, t, nu) if nu > 0.0 else exact_inviscid(x, t)
 
 
-def run_driver(driver, n, t, nu):
-    """Run the driver with n cells to time t. Returns centroids and values."""
+def run_driver(driver, n, t, nu, options):
+    """Run the driver with n cells to time t. Returns centroids and values.
+
+    options is a list of further command line arguments for the driver.
+    """
     command = [str(driver), "-n", str(n), "-nu", str(nu), "-ts_max_time", str(t)]
+    command += options
     result = subprocess.run(command, capture_output=True, text=True, check=True)
     x, u = np.loadtxt(result.stdout.splitlines()).T
     return x, u
@@ -96,6 +102,12 @@ def main():
     parser.add_argument("--cells", type=int, nargs="+", default=[50, 100, 200, 400, 800])
     parser.add_argument("--plot", action="store_true", help="show the solutions and the errors")
     parser.add_argument("--driver", type=Path, default=DRIVER, help="burgers1d program to run")
+    parser.add_argument("--options", default="", help="more driver options, as one quoted string")
+    parser.add_argument(
+        "--dt-per-dx",
+        type=float,
+        help="time step divided by cell width (default: the driver chooses the time step)",
+    )
     parser.add_argument("--min-order", type=float, help="fail if the final order is below this")
     args = parser.parse_args()
 
@@ -105,6 +117,8 @@ def main():
         parser.error("--time must not be negative")
     if args.nu == 0.0 and args.time >= SHOCK_TIME:
         parser.error(f"--time must be below {SHOCK_TIME:.3f}, when the shock forms, if --nu is 0")
+    if args.dt_per_dx is not None and not args.dt_per_dx > 0.0:
+        parser.error("--dt-per-dx must be positive")
     if not args.driver.exists():
         parser.error(f"{args.driver} not found: build the project first")
 
@@ -113,7 +127,10 @@ def main():
     print(f"t = {args.time}, nu = {args.nu}")
     print(f"{'cells':>6}  {'L1 error':>10}  {'max error':>10}  {'L1 order':>8}")
     for i, n in enumerate(args.cells):
-        x, u = run_driver(args.driver, n, args.time, args.nu)
+        options = shlex.split(args.options)
+        if args.dt_per_dx is not None:
+            options += ["-ts_dt", str(args.dt_per_dx / n)]  # the domain length is 1
+        x, u = run_driver(args.driver, n, args.time, args.nu, options)
         difference = np.abs(u - exact_solution(x, args.time, args.nu))
         l1 = difference.mean()  # all cells have the same width and the domain length is 1
         order = ""

@@ -35,3 +35,12 @@ add_test(NAME burgers1d_viscous_convergence
   COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/scripts/convergence.py
           --driver $<TARGET_FILE:burgers1d> --nu 0.05 --time 0.5
           --cells 50 100 200 --min-order 1.9)
+
+# The same viscous problem with implicit time steps: Crank-Nicolson and the
+# Jacobian from compute_jacobian. The steps shrink with the cells, so that the
+# error in time falls at second order too.
+add_test(NAME burgers1d_implicit_convergence
+  COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/scripts/convergence.py
+          --driver $<TARGET_FILE:burgers1d> --nu 0.05 --time 0.5
+          --options "-ts_type cn -pc_type lu" --dt-per-dx 1
+          --cells 50 100 200 --min-order 1.9)
